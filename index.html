@@ -173,15 +173,15 @@ function buildIcs(items){const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Sal
  const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
  items.forEach(i=>{const c=CATS[i.cat]||CATS.other;
   L.push('BEGIN:VEVENT','UID:'+i.id+'@salahiya','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+plus(i.date,0),'DTEND;VALUE=DATE:'+plus(i.date,1),'SUMMARY:'+icsEsc('انتهاء '+c[1]+': '+i.name),'DESCRIPTION:'+icsEsc(i.note||''),
-  'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc('تنتهي '+i.name+' بعد '+(i.rem||30)+' يومًا'),'TRIGGER:-P'+(i.rem||30)+'D','END:VALARM','END:VEVENT')});
+  'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc('تنتهي '+i.name+' بعد '+(i.rem||30).toLocaleString('ar-EG')+' يومًا'),'TRIGGER:-P'+(i.rem||30)+'D','END:VALARM','END:VEVENT')});
  L.push('END:VCALENDAR');return L.join('\r\n')+'\r\n'}
 $('b-ics').onclick=()=>{const it=getItems();if(!it.length){toast('أضف وثيقة أولًا');return}download('salahiya.ics','text/calendar',buildIcs(it));toast('افتح الملف لإضافة التنبيهات لتقويمك')};
 
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(reg=>{
+if('serviceWorker' in navigator){const hadCtl=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').then(reg=>{
  const show=()=>{const u=$('upd');u.style.display='block';u.onclick=()=>{reg.waiting&&reg.waiting.postMessage('skip')}};
  if(reg.waiting&&navigator.serviceWorker.controller)show();
  reg.addEventListener('updatefound',()=>{const w=reg.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)show()})})}).catch(()=>{});
- let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!rl){rl=true;location.reload()}})}
+ let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadCtl&&!rl){rl=true;location.reload()}})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 render();
 </script>
