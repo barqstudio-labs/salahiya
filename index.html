@@ -59,9 +59,8 @@ header p{font-size:12.5px;color:var(--muted);margin-top:1px;line-height:1.6}
 .sum .r b{color:var(--bad)}.sum .a b{color:var(--warn)}.sum .o b{color:var(--ok)}
 .alert{margin:var(--s-4) var(--s-4) 0;background:var(--warn-soft);border:1px solid color-mix(in srgb, var(--warn) 35%, transparent);border-radius:var(--radius-sm);padding:12px 14px;font-size:13.5px;line-height:1.75;color:var(--warn);display:none}
 .alert.red{background:var(--bad-soft);border-color:color-mix(in srgb, var(--bad) 35%, transparent);color:var(--bad)}
-.filters{display:flex;gap:var(--s-2);padding:var(--s-4) var(--s-4) 0;overflow-x:auto;scrollbar-width:none}
-.filters::-webkit-scrollbar{display:none}
-.filters button{white-space:nowrap;border:1.5px solid var(--line-strong);background:var(--card);padding:8px 14px;border-radius:var(--radius-pill);font-size:13.5px;cursor:pointer;color:var(--ink);min-height:40px}
+.filters{display:flex;flex-wrap:wrap;gap:var(--s-2);padding:var(--s-4) var(--s-4) 0}
+.filters button{white-space:nowrap;border:1.5px solid var(--line-strong);background:var(--card);padding:7px 13px;border-radius:var(--radius-pill);font-size:13px;cursor:pointer;color:var(--ink);min-height:38px}
 .filters button.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
 .list{padding:var(--s-4) var(--s-4) 0;display:grid;grid-template-columns:1fr;gap:var(--s-3)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow);border-inline-start:4px solid var(--ok);cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}
