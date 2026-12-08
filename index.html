@@ -90,6 +90,8 @@ footer{text-align:center;font-size:12px;color:var(--ink-3);padding:var(--s-5) va
 .fab:active{transform:scale(.96)}
 .ov{display:none;position:fixed;inset:0;background:rgba(8,13,14,.5);z-index:100;align-items:flex-end}
 .ov.open{display:flex}
+#cfm{z-index:200}
+#cfm .modal{position:relative;z-index:201}
 .modal{background:var(--card);border-radius:22px 22px 0 0;padding:18px 20px calc(24px + env(safe-area-inset-bottom));width:100%;max-width:520px;margin:0 auto;max-height:92vh;overflow:auto;box-shadow:0 -8px 40px rgba(0,0,0,.22)}
 .modal h2{font-size:17px;margin-bottom:6px}
 label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}
@@ -141,7 +143,7 @@ label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}
   <label for="f-cat">النوع</label>
   <select id="f-cat"></select>
   <label for="f-date">تاريخ الانتهاء (ميلادي)</label>
-  <input id="f-date" type="text" inputmode="numeric" autocomplete="off" placeholder="يوم/شهر/سنة — مثل ١٥/٠٣/٢٠٢٧" />
+  <input id="f-date" type="text" inputmode="numeric" autocomplete="off" placeholder="يوم/شهر/سنة — مثل ١٥/٠٣/٢٠٢٧ أو ١٥٠٣٢٠٢٧" />
   <div class="hij" id="f-hij"></div>
   <label for="f-rem">نبّهني قبل (بالأيام)</label>
   <select id="f-rem"><option value="7">٧ أيام</option><option value="14">١٤ يومًا</option><option value="30" selected>٣٠ يومًا</option><option value="60">٦٠ يومًا</option><option value="90">٩٠ يومًا</option><option value="180">١٨٠ يومًا</option></select>
@@ -169,8 +171,8 @@ const status=i=>{const d=daysLeft(i.date);return d<0?'exp':d<=(i.rem||30)?'soon'
 function fmt(s,cal){const [y,m,d]=s.split('-').map(Number);const dt=new Date(Date.UTC(y,m-1,d,12));
  try{return new Intl.DateTimeFormat('ar-EG'+(cal?'-u-ca-islamic-umalqura':'-u-ca-gregory'),{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(dt)}catch(e){return s}}
 const DOCS=['وثيقة واحدة','وثيقتان','وثائق','وثيقة'],DAYS=['يوم واحد','يومين','أيام','يومًا'],MONTHS=['شهر واحد','شهرين','أشهر','شهرًا'],YEARS=['سنة واحدة','سنتين','سنوات','سنة'];
-function pl(n,f){const x=n%100;if(n===1)return f[0];if(n===2)return f[1];if(n>100)return f[3];if(x>=3&&x<=10)return f[2];return f[3]}
-function unit(n,f){const w=pl(n,f);return (n===1||n===2)?w:ar(n)+' '+w}
+function pl(n,f){const x=n%100;if(x===1)return n===1?f[0]:f[3];if(x===2)return f[1];if(x>=3&&x<=10)return f[2];return f[3]}
+function unit(n,f){if(n===1)return f[0];if(n===2)return f[1];return ar(n)+' '+pl(n,f)}
 function leftText(d){if(d===0)return 'تنتهي اليوم';if(d===1)return 'تنتهي غدًا';if(d===-1)return 'انتهت أمس';
  if(d<0)return 'انتهت منذ '+unit(-d,DAYS);if(d<=60)return 'باقي '+unit(d,DAYS);
  const m=Math.floor(d/30.44);if(d<730)return 'باقي نحو '+unit(m,MONTHS);return 'باقي نحو '+unit(Math.floor(d/365.25),YEARS)}
@@ -197,7 +199,7 @@ $('filters').addEventListener('click',e=>{const b=e.target.closest('[data-f]');i
 $('list').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)openForm(c.dataset.id)});
 $('list').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('card')){e.preventDefault();openForm(e.target.dataset.id)}});
 $('f-cat').innerHTML=Object.keys(CATS).map(k=>'<option value="'+k+'">'+CATS[k][1]+'</option>').join('');
-const arDig=t=>t.replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776));function d2iso(t){const m=/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/.exec(arDig(String(t||'')).trim());if(!m)return '';const d=+m[1],mo=+m[2],y=+m[3];if(mo<1||mo>12||d<1||d>31)return '';const iso=y+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0');const dt=new Date(iso+'T00:00:00Z');if(isNaN(dt)||dt.getUTCDate()!==d||dt.getUTCMonth()+1!==mo)return '';return iso}const iso2d=iso=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(iso))return '';const p=iso.split('-');return p[2]+'/'+p[1]+'/'+p[0]};function hijNow(){const v=d2iso($('f-date').value);$('f-hij').textContent=v?'الموافق: '+fmt(v,true):''}
+const arDig=t=>t.replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776));function d2iso(t){const raw=arDig(String(t||'')).replace(/[^0-9]/g,'');const d8=/^(\d{2})(\d{2})(\d{4})$/.exec(raw);if(d8&&raw.length===8){const iso8=d8[3]+'-'+d8[2]+'-'+d8[1];const dt8=new Date(iso8+'T00:00:00Z');if(!isNaN(dt8)&&dt8.getUTCDate()===+d8[1]&&dt8.getUTCMonth()+1===+d8[2])return iso8}const m=/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/.exec(arDig(String(t||'')).trim());if(!m)return '';const d=+m[1],mo=+m[2],y=+m[3];if(mo<1||mo>12||d<1||d>31)return '';const iso=y+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0');const dt=new Date(iso+'T00:00:00Z');if(isNaN(dt)||dt.getUTCDate()!==d||dt.getUTCMonth()+1!==mo)return '';return iso}const toAr=t=>String(t).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[+d]);const iso2d=iso=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(iso))return '';const p=iso.split('-');return toAr(p[2]+'/'+p[1]+'/'+p[0])};function hijNow(){const v=d2iso($('f-date').value);$('f-hij').textContent=v?'الموافق: '+fmt(v,true):''}
 $('f-date').addEventListener('input',hijNow);
 function openForm(id){editing=id||null;const it=id?getItems().find(x=>x.id===id):null;
  $('mt').textContent=it?'تعديل الوثيقة':'وثيقة جديدة';
