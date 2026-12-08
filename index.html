@@ -141,7 +141,7 @@ label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}
   <label for="f-cat">النوع</label>
   <select id="f-cat"></select>
   <label for="f-date">تاريخ الانتهاء (ميلادي)</label>
-  <input id="f-date" type="date" />
+  <input id="f-date" type="text" inputmode="numeric" autocomplete="off" placeholder="يوم/شهر/سنة — مثل ١٥/٠٣/٢٠٢٧" />
   <div class="hij" id="f-hij"></div>
   <label for="f-rem">نبّهني قبل (بالأيام)</label>
   <select id="f-rem"><option value="7">٧ أيام</option><option value="14">١٤ يومًا</option><option value="30" selected>٣٠ يومًا</option><option value="60">٦٠ يومًا</option><option value="90">٩٠ يومًا</option><option value="180">١٨٠ يومًا</option></select>
@@ -197,17 +197,17 @@ $('filters').addEventListener('click',e=>{const b=e.target.closest('[data-f]');i
 $('list').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)openForm(c.dataset.id)});
 $('list').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('card')){e.preventDefault();openForm(e.target.dataset.id)}});
 $('f-cat').innerHTML=Object.keys(CATS).map(k=>'<option value="'+k+'">'+CATS[k][1]+'</option>').join('');
-function hijNow(){const v=$('f-date').value;$('f-hij').textContent=/^\d{4}-\d{2}-\d{2}$/.test(v)?'الموافق: '+fmt(v,true):''}
+const arDig=t=>t.replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776));function d2iso(t){const m=/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/.exec(arDig(String(t||'')).trim());if(!m)return '';const d=+m[1],mo=+m[2],y=+m[3];if(mo<1||mo>12||d<1||d>31)return '';const iso=y+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0');const dt=new Date(iso+'T00:00:00Z');if(isNaN(dt)||dt.getUTCDate()!==d||dt.getUTCMonth()+1!==mo)return '';return iso}const iso2d=iso=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(iso))return '';const p=iso.split('-');return p[2]+'/'+p[1]+'/'+p[0]};function hijNow(){const v=d2iso($('f-date').value);$('f-hij').textContent=v?'الموافق: '+fmt(v,true):''}
 $('f-date').addEventListener('input',hijNow);
 function openForm(id){editing=id||null;const it=id?getItems().find(x=>x.id===id):null;
  $('mt').textContent=it?'تعديل الوثيقة':'وثيقة جديدة';
- $('f-name').value=it?it.name:'';$('f-cat').value=it?it.cat:'id';$('f-date').value=it?it.date:'';$('f-rem').value=String(it?it.rem:30);$('f-note').value=it?it.note||'':'';
+ $('f-name').value=it?it.name:'';$('f-cat').value=it?it.cat:'id';$('f-date').value=it?iso2d(it.date):'';$('f-rem').value=String(it?it.rem:30);$('f-note').value=it?it.note||'':'';
  $('f-delrow').style.display=it?'flex':'none';hijNow();$('ov').classList.add('open');setTimeout(()=>$('f-name').focus(),80)}
 function closeForm(){$('ov').classList.remove('open')}
 $('fab').onclick=()=>openForm();$('f-cancel').onclick=closeForm;
 $('ov').addEventListener('click',e=>{if(e.target===$('ov'))closeForm()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeForm()});
-$('f-save').onclick=()=>{const name=$('f-name').value.trim(),date=$('f-date').value;
+$('f-save').onclick=()=>{const name=$('f-name').value.trim(),date=d2iso($('f-date').value);
  if(!name){$('f-name').focus();toast('اكتب اسم الوثيقة');return}
  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){$('f-date').focus();toast('اختر تاريخ الانتهاء');return}
  const items=getItems(),rec={id:editing||Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,cat:$('f-cat').value,date,rem:parseInt($('f-rem').value,10)||30,note:$('f-note').value.trim()};
