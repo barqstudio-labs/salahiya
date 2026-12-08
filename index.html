@@ -80,7 +80,8 @@ header p{font-size:12.5px;color:var(--muted);margin-top:1px;line-height:1.6}
 .empty .big{width:64px;height:64px;margin:0 auto 14px;border-radius:20px;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center}
 .empty .big svg{width:30px;height:30px;max-width:none}
 .tools{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-2);padding:var(--s-4) var(--s-4) 0}
-.tools button{display:flex;align-items:center;justify-content:center;gap:6px;padding:11px 6px;border-radius:var(--radius-sm);border:1.5px solid var(--line-strong);background:var(--card);font-size:12.5px;color:var(--ink);cursor:pointer;min-height:46px}
+.tools button{display:flex;align-items:center;justify-content:center;gap:5px;padding:11px 4px;border-radius:var(--radius-sm);border:1.5px solid var(--line-strong);background:var(--card);font-size:11.5px;color:var(--ink);cursor:pointer;min-height:46px;white-space:nowrap}
+.tools button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tools button svg{width:17px;height:17px;max-width:none;flex:0 0 auto;color:var(--brand)}
 .tools button:hover{border-color:var(--brand-line);background:var(--brand-soft)}
 footer{text-align:center;font-size:12px;color:var(--ink-3);padding:var(--s-5) var(--s-4);line-height:1.85}
@@ -105,7 +106,7 @@ label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}
 .toast{position:fixed;bottom:100px;inset-inline:16px;margin:auto;max-width:360px;background:#0f1a1b;color:#fff;padding:12px 16px;border-radius:var(--radius-sm);font-size:13.5px;text-align:center;z-index:300;display:none;box-shadow:0 10px 30px rgba(0,0,0,.3)}
 .upd{position:fixed;top:0;inset-inline:0;background:var(--brand-deep);color:#fff;font-size:13.5px;padding:10px;text-align:center;z-index:400;display:none;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-@media (min-width:760px){body{max-width:760px}.list{grid-template-columns:1fr 1fr}}
+@media (min-width:760px){body{max-width:760px}.list{grid-template-columns:1fr 1fr}.ov{align-items:center}.modal{border-radius:22px;padding-bottom:24px;max-height:86vh}}
 @media (min-width:1080px){body{max-width:1000px}.list{grid-template-columns:repeat(3,1fr)}.fab{inset-inline-end:calc((100vw - 1000px)/2 + 20px)}}
 </style>
 </head>
@@ -150,8 +151,8 @@ label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}
 </div>
 
 <script>
-const CATS={id:["id","بطاقة هوية"],passport:["passport","جواز سفر"],license:["car","رخصة قيادة"],car:["car","رخصة سيارة"],residency:["home","إقامة"],insurance:["shield","تأمين"],warranty:["receipt","ضمان"],sub:["refresh","اشتراك"],health:["health","شهادة صحية"],other:["doc","أخرى"]};
-const ICO={"id": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"2.5\" y=\"5\" width=\"19\" height=\"14\" rx=\"2.5\"/><circle cx=\"8\" cy=\"11\" r=\"2.2\"/><path d=\"M5 16.4c.6-1.3 1.7-2 3-2s2.4.7 3 2\"/><path d=\"M14.5 10h4M14.5 13.5h4\"/></svg>", "passport": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"4.5\" y=\"2.5\" width=\"15\" height=\"19\" rx=\"2.5\"/><circle cx=\"12\" cy=\"10\" r=\"3.2\"/><path d=\"M8.8 10h6.4M12 6.8c1.6 1.7 1.6 4.7 0 6.4M12 6.8c-1.6 1.7-1.6 4.7 0 6.4\"/><path d=\"M9 18h6\"/></svg>", "car": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 16.5v2.2M20 16.5v2.2\"/><path d=\"M3 16.5h18v-3.2l-1.9-4.6A2 2 0 0 0 17.3 7.5H6.7a2 2 0 0 0-1.8 1.2L3 13.3v3.2z\"/><path d=\"M5 13.3h14\"/><circle cx=\"7.2\" cy=\"16.5\" r=\"1.4\"/><circle cx=\"16.8\" cy=\"16.5\" r=\"1.4\"/></svg>", "home": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z\"/><path d=\"M9.5 20.5v-6h5v6\"/></svg>", "shield": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3 5 6v5.5c0 4.2 2.9 7.6 7 9.5 4.1-1.9 7-5.3 7-9.5V6z\"/><path d=\"M9 12l2.2 2.2L15.2 10\"/></svg>", "receipt": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 3h12v17l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4L6 20z\"/><path d=\"M9.5 8h5M9.5 12h5\"/></svg>", "refresh": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 11a8 8 0 1 0-2.6 6\"/><path d=\"M20 4.5V11h-6.2\"/></svg>", "health": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 12.5h4l2-4.5 3 9 2.2-4.5H21\"/></svg>", "doc": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 3h7.5L19 8.5V21H6z\"/><path d=\"M13 3v6h6\"/><path d=\"M9 13h6M9 16.5h4\"/></svg>"};
+const CATS={id:["id","بطاقة هوية"],passport:["passport","جواز سفر"],license:["permit","رخصة قيادة"],car:["car","رخصة سيارة"],residency:["home","إقامة"],insurance:["shield","تأمين"],warranty:["receipt","ضمان"],sub:["refresh","اشتراك"],health:["health","شهادة صحية"],other:["doc","أخرى"]};
+const ICO={"id": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"2.5\" y=\"5\" width=\"19\" height=\"14\" rx=\"2.5\"/><circle cx=\"8\" cy=\"11\" r=\"2.2\"/><path d=\"M5 16.4c.6-1.3 1.7-2 3-2s2.4.7 3 2\"/><path d=\"M14.5 10h4M14.5 13.5h4\"/></svg>", "passport": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"4.5\" y=\"2.5\" width=\"15\" height=\"19\" rx=\"2.5\"/><circle cx=\"12\" cy=\"10\" r=\"3.2\"/><path d=\"M8.8 10h6.4M12 6.8c1.6 1.7 1.6 4.7 0 6.4M12 6.8c-1.6 1.7-1.6 4.7 0 6.4\"/><path d=\"M9 18h6\"/></svg>", "car": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 16.5v2.2M20 16.5v2.2\"/><path d=\"M3 16.5h18v-3.2l-1.9-4.6A2 2 0 0 0 17.3 7.5H6.7a2 2 0 0 0-1.8 1.2L3 13.3v3.2z\"/><path d=\"M5 13.3h14\"/><circle cx=\"7.2\" cy=\"16.5\" r=\"1.4\"/><circle cx=\"16.8\" cy=\"16.5\" r=\"1.4\"/></svg>", "home": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z\"/><path d=\"M9.5 20.5v-6h5v6\"/></svg>", "shield": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3 5 6v5.5c0 4.2 2.9 7.6 7 9.5 4.1-1.9 7-5.3 7-9.5V6z\"/><path d=\"M9 12l2.2 2.2L15.2 10\"/></svg>", "receipt": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 3h12v17l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4L6 20z\"/><path d=\"M9.5 8h5M9.5 12h5\"/></svg>", "refresh": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 11a8 8 0 1 0-2.6 6\"/><path d=\"M20 4.5V11h-6.2\"/></svg>", "health": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 12.5h4l2-4.5 3 9 2.2-4.5H21\"/></svg>", "permit": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3.5\" y=\"4.5\" width=\"17\" height=\"15\" rx=\"2.5\"/><path d=\"M3.5 9h17\"/><path d=\"M7 12.5h5M7 16h3.5\"/><circle cx=\"16\" cy=\"14.6\" r=\"2\"/><path d=\"M14.4 17.6h3.2\"/></svg>", "doc": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 3h7.5L19 8.5V21H6z\"/><path d=\"M13 3v6h6\"/><path d=\"M9 13h6M9 16.5h4\"/></svg>"};
 const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
@@ -165,9 +166,12 @@ const daysLeft=s=>dayNum(s)-dayNum(todayStr());
 const status=i=>{const d=daysLeft(i.date);return d<0?'exp':d<=(i.rem||30)?'soon':'ok'};
 function fmt(s,cal){const [y,m,d]=s.split('-').map(Number);const dt=new Date(Date.UTC(y,m-1,d,12));
  try{return new Intl.DateTimeFormat('ar-EG'+(cal?'-u-ca-islamic-umalqura':'-u-ca-gregory'),{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(dt)}catch(e){return s}}
+const DOCS=['وثيقة واحدة','وثيقتان','وثائق','وثيقة'],DAYS=['يوم واحد','يومين','أيام','يومًا'],MONTHS=['شهر واحد','شهرين','أشهر','شهرًا'],YEARS=['سنة واحدة','سنتين','سنوات','سنة'];
+function pl(n,f){const x=n%100;if(n===1)return f[0];if(n===2)return f[1];if(n>100)return f[3];if(x>=3&&x<=10)return f[2];return f[3]}
+function unit(n,f){const w=pl(n,f);return (n===1||n===2)?w:ar(n)+' '+w}
 function leftText(d){if(d===0)return 'تنتهي اليوم';if(d===1)return 'تنتهي غدًا';if(d===-1)return 'انتهت أمس';
- if(d<0)return 'انتهت منذ '+ar(-d)+' يومًا';if(d<=60)return 'باقي '+ar(d)+' يومًا';
- const m=Math.floor(d/30.44);if(d<730)return 'باقي نحو '+ar(m)+' شهرًا';return 'باقي نحو '+ar(Math.floor(d/365.25))+' سنوات'}
+ if(d<0)return 'انتهت منذ '+unit(-d,DAYS);if(d<=60)return 'باقي '+unit(d,DAYS);
+ const m=Math.floor(d/30.44);if(d<730)return 'باقي نحو '+unit(m,MONTHS);return 'باقي نحو '+unit(Math.floor(d/365.25),YEARS)}
 let filter='all',editing=null;
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2600)}
 
@@ -180,12 +184,12 @@ function render(){
  if(!fl.some(f=>f[0]===filter))filter='all';
  $('filters').innerHTML=items.length?fl.map(f=>'<button data-f="'+esc(f[0])+'" class="'+(f[0]===filter?'on':'')+'">'+esc(f[1])+'</button>').join(''):'';
  const al=$('alert'),ne=st.filter(x=>x==='exp').length,ns=st.filter(x=>x==='soon').length;
- if(ne||ns){al.style.display='block';al.className='alert'+(ne?' red':'');al.textContent=(ne?'عندك '+ar(ne)+' وثيقة منتهية. ':'')+(ns?ar(ns)+' وثيقة تقترب من الانتهاء.':'')}else al.style.display='none';
+ if(ne||ns){al.style.display='block';al.className='alert'+(ne?' red':'');al.textContent=(ne?'عندك '+unit(ne,DOCS)+' '+(ne===2?'منتهيتان':'منتهية')+'. ':'')+(ns?unit(ns,DOCS)+' '+(ns===2?'تقتربان':'تقترب')+' من الانتهاء.':'')}else al.style.display='none';
  const shown=items.filter(i=>filter==='all'||i.cat===filter);
  if(!items.length){$('list').innerHTML='<div class="empty"><div class="big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h7.5L19 8.5V21H6z"/><path d="M13 3v6h6"/><path d="M9 13h6M9 16.5h4"/></svg></div>لا توجد وثائق بعد.<br>اضغط + وأضف أول وثيقة، وسنُظهر لك المتبقي بالأيام.</div>';return}
  $('list').innerHTML=shown.map(i=>{const c=CATS[i.cat]||CATS.other,d=daysLeft(i.date),s=status(i);
   return '<div class="card '+s+'" data-id="'+esc(i.id)+'" role="button" tabindex="0"><div class="row"><span class="ic">'+(ICO[c[0]]||ICO.doc)+'</span><span class="nm">'+esc(i.name)+'</span><span class="badge">'+leftText(d)+'</span></div>'+
-  '<div class="dt">'+esc(c[1])+' · '+fmt(i.date,false)+'<br>'+fmt(i.date,true)+'</div>'+(i.note?'<div class="note">'+esc(i.note)+'</div>':'')+'</div>'}).join('')}
+  '<div class="dt">'+esc(c[1])+' — '+fmt(i.date,false)+'<br>'+fmt(i.date,true)+'</div>'+(i.note?'<div class="note">'+esc(i.note)+'</div>':'')+'</div>'}).join('')}
 
 $('filters').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){filter=b.dataset.f;render()}});
 $('list').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)openForm(c.dataset.id)});
@@ -214,7 +218,7 @@ $('b-imp').onclick=()=>$('imp').click();
 $('imp').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();
  r.onload=()=>{try{const o=JSON.parse(r.result);if(!o||o.app!=='salahiya'||!Array.isArray(o.items))throw 0;
   const items=o.items.filter(x=>x&&typeof x.id==='string'&&typeof x.name==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.date||'')).map(x=>({id:x.id,name:x.name.slice(0,60),cat:CATS[x.cat]?x.cat:'other',date:x.date,rem:parseInt(x.rem,10)||30,note:typeof x.note==='string'?x.note.slice(0,200):''}));
-  if(!confirm('استبدال وثائقك الحالية بالنسخة ('+ar(items.length)+' وثيقة)؟'))return;setItems(items);render();toast('تمت الاستعادة')}catch(err){toast('ملف غير صالح')}};r.readAsText(f)});
+  if(!confirm('استبدال وثائقك الحالية بالنسخة ('+unit(items.length,DOCS)+')؟'))return;setItems(items);render();toast('تمت الاستعادة')}catch(err){toast('ملف غير صالح')}};r.readAsText(f)});
 
 function icsEsc(s){return String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n')}
 function plus(s,n){const d=new Date(dayNum(s)*864e5+n*864e5);return d.getUTCFullYear()+String(d.getUTCMonth()+1).padStart(2,'0')+String(d.getUTCDate()).padStart(2,'0')}
@@ -222,7 +226,7 @@ function buildIcs(items){const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Sal
  const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
  items.forEach(i=>{const c=CATS[i.cat]||CATS.other;
   L.push('BEGIN:VEVENT','UID:'+i.id+'@salahiya','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+plus(i.date,0),'DTEND;VALUE=DATE:'+plus(i.date,1),'SUMMARY:'+icsEsc('انتهاء '+c[1]+': '+i.name),'DESCRIPTION:'+icsEsc(i.note||''),
-  'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc('تنتهي '+i.name+' بعد '+(i.rem||30).toLocaleString('ar-EG')+' يومًا'),'TRIGGER:-P'+(i.rem||30)+'D','END:VALARM','END:VEVENT')});
+  'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc('تنتهي '+i.name+' بعد '+unit(i.rem||30,DAYS)),'TRIGGER:-P'+(i.rem||30)+'D','END:VALARM','END:VEVENT')});
  L.push('END:VCALENDAR');return L.join('\r\n')+'\r\n'}
 $('b-ics').onclick=()=>{const it=getItems();if(!it.length){toast('أضف وثيقة أولًا');return}download('salahiya.ics','text/calendar',buildIcs(it));toast('افتح الملف لإضافة التنبيهات لتقويمك')};
 
