@@ -3,6 +3,9 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+  workflow_run:
+    workflows: ["icons"]
+    types: [completed]
 permissions:
   contents: write
   pages: write
@@ -18,7 +21,8 @@ jobs:
       - name: Assemble site
         run: |
           mkdir _site
-          cp index.html sw.js manifest.webmanifest icon.svg icon-192.png icon-512.png LICENSE _site/
+          cp index.html sw.js manifest.webmanifest LICENSE _site/
+          cp icon*.* _site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
