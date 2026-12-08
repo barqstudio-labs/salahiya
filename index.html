@@ -95,6 +95,7 @@ footer{text-align:center;font-size:12px;color:var(--ink-3);padding:var(--s-5) va
 label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}
 .modal input,.modal select,.modal textarea{width:100%;padding:12px;border:1.5px solid var(--line-strong);border-radius:var(--radius-sm);background:var(--bg);color:var(--ink)}
 .modal input:focus,.modal select:focus,.modal textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+.cfmmsg{margin:6px 0 4px;font-size:14.5px;color:var(--ink);line-height:1.8}
 .hij{font-size:12.5px;color:var(--brand);margin-top:6px;min-height:20px}
 .btns{display:flex;gap:10px;margin-top:18px}
 .btns button{flex:1;padding:13px;border-radius:var(--radius-sm);border:none;font-weight:700;font-size:15px;cursor:pointer;min-height:48px}
@@ -128,6 +129,7 @@ label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}
  <input id="imp" type="file" accept="application/json,.json" style="display:none" />
 </div>
 <footer>بياناتك على جهازك فقط · لا حساب ولا إنترنت<br>التاريخ الهجري تقريبي (أم القرى) وقد يختلف يومًا عن إعلان الجهة الرسمية</footer>
+<div class="ov" id="cfm"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="cfmt"><h2 id="cfmt">تأكيد</h2><p id="cfmmsg" class="cfmmsg"></p><div class="btns"><button class="del" id="cfmok">تأكيد</button><button class="cancel" id="cfmcancel">إلغاء</button></div></div></div>
 <div class="toast" id="toast" role="status"></div>
 <button class="fab" id="fab" aria-label="إضافة وثيقة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.2"><path d="M12 5.5v13M5.5 12h13"/></svg></button>
 
@@ -210,7 +212,7 @@ $('f-save').onclick=()=>{const name=$('f-name').value.trim(),date=$('f-date').va
  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){$('f-date').focus();toast('اختر تاريخ الانتهاء');return}
  const items=getItems(),rec={id:editing||Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,cat:$('f-cat').value,date,rem:parseInt($('f-rem').value,10)||30,note:$('f-note').value.trim()};
  const k=items.findIndex(x=>x.id===rec.id);k>=0?items[k]=rec:items.push(rec);setItems(items);closeForm();render()};
-$('f-del').onclick=()=>{if(!editing||!confirm('حذف هذه الوثيقة؟'))return;setItems(getItems().filter(x=>x.id!==editing));closeForm();render()};
+let cfmCb=null;function ask(msg,cb){$('cfmmsg').textContent=msg;cfmCb=cb;$('cfm').classList.add('open')}$('cfmok').onclick=()=>{$('cfm').classList.remove('open');const f=cfmCb;cfmCb=null;if(f)f()};$('cfmcancel').onclick=()=>{$('cfm').classList.remove('open');cfmCb=null};$('cfm').onclick=e=>{if(e.target.id==='cfm'){$('cfm').classList.remove('open');cfmCb=null}};$('f-del').onclick=()=>{if(!editing)return;const id=editing;ask('حذف هذه الوثيقة نهائيًا؟',()=>{setItems(getItems().filter(x=>x.id!==id));closeForm();render();toast('تم الحذف')})};
 
 function download(name,type,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 $('b-exp').onclick=()=>{download('salahiya-backup-'+todayStr()+'.json','application/json',JSON.stringify({app:'salahiya',v:1,items:getItems()}));toast('تم حفظ النسخة الاحتياطية')};
@@ -218,7 +220,7 @@ $('b-imp').onclick=()=>$('imp').click();
 $('imp').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();
  r.onload=()=>{try{const o=JSON.parse(r.result);if(!o||o.app!=='salahiya'||!Array.isArray(o.items))throw 0;
   const items=o.items.filter(x=>x&&typeof x.id==='string'&&typeof x.name==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.date||'')).map(x=>({id:x.id,name:x.name.slice(0,60),cat:CATS[x.cat]?x.cat:'other',date:x.date,rem:parseInt(x.rem,10)||30,note:typeof x.note==='string'?x.note.slice(0,200):''}));
-  if(!confirm('استبدال وثائقك الحالية بالنسخة ('+unit(items.length,DOCS)+')؟'))return;setItems(items);render();toast('تمت الاستعادة')}catch(err){toast('ملف غير صالح')}};r.readAsText(f)});
+  ask('استبدال وثائقك الحالية بالنسخة ('+unit(items.length,DOCS)+')؟',()=>{setItems(items);render();toast('تمت الاستعادة')})}catch(err){toast('ملف غير صالح')}};r.readAsText(f)});
 
 function icsEsc(s){return String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n')}
 function plus(s,n){const d=new Date(dayNum(s)*864e5+n*864e5);return d.getUTCFullYear()+String(d.getUTCMonth()+1).padStart(2,'0')+String(d.getUTCDate()).padStart(2,'0')}
