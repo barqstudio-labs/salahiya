@@ -21,7 +21,7 @@ jobs:
       - name: Assemble site
         run: |
           mkdir _site
-          cp index.html sw.js manifest.webmanifest LICENSE _site/
+          cp index.html sw.js manifest.webmanifest LICENSE NOTICE.txt OFL-ReadexPro.txt _site/
           cp icon*.* _site/
       - uses: actions/upload-pages-artifact@v3
         with:
